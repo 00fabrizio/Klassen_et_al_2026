@@ -44,6 +44,25 @@ STATS = ('A', 'B', 'A10', 'B10', 'f10', 'dmax',
 FIELD_RADIUS = 1.0  # cm, primary field radius R
 
 
+def annulus_volumes(rho):
+    """Volume weights of the annuli whose OUTER edges are rho (dz = 1 cm)."""
+    edges = np.concatenate([[0.0], rho])
+    return np.pi * (edges[1:] ** 2 - edges[:-1] ** 2)
+
+
+def b_dmax(m, q, rho):
+    """B and dmax (percent) of one (z, rho) map pair over the full grid.
+
+    m is MC, q the model, both shaped (len(z), len(rho)). This is the single
+    definition used for the metric CSVs and for the |Delta| panels of the map
+    figures (T19).
+    """
+    V = np.broadcast_to(annulus_volumes(rho), m.shape)
+    d = np.abs(q - m)
+    return (np.sum(d * V) / np.sum(m * V) * 100,
+            d.max() / m.max() * 100)
+
+
 def _maps(job):
     species, i, Ep, nr, vals, entry = job
 
@@ -60,8 +79,7 @@ def _maps(job):
     kc = k_coeff_pGy_cm2_from_GeV(en_low)
     nz, nE = len(z), len(en_low)
 
-    edges = np.concatenate([[0.0], rho])
-    V = np.pi * (edges[1:] ** 2 - edges[:-1] ** 2)
+    V = annulus_volumes(rho)
 
     mc = np.asarray(np.load(f'{root}/npy_data/{species}_mc.npy',
                             mmap_mode='r')[i][:, :nr, :])
@@ -83,19 +101,19 @@ def _maps(job):
     for w in (dE / en_low, dE * kc / en_low):
         m = np.sum(mc * w, axis=2)
         q = np.sum(pr * w, axis=2)
-        out.append(_stats(m, q, np.broadcast_to(V, m.shape), core, core1))
+        out.append(_stats(m, q, rho, core, core1))
     return out
 
 
-def _stats(m, q, V, core, core1):
+def _stats(m, q, rho, core, core1):
+    V = np.broadcast_to(annulus_volumes(rho), m.shape)
     d = q - m
-    s = {'A': np.sum(d * V) / np.sum(m * V) * 100,
-         'B': np.sum(np.abs(d) * V) / np.sum(m * V) * 100}
+    s = {'A': np.sum(d * V) / np.sum(m * V) * 100}
+    s['B'], s['dmax'] = b_dmax(m, q, rho)
     cut = m > 0.1 * m.max()
     s['A10'] = np.sum(d[cut] * V[cut]) / np.sum(m[cut] * V[cut]) * 100
     s['B10'] = np.sum(np.abs(d[cut]) * V[cut]) / np.sum(m[cut] * V[cut]) * 100
     s['f10'] = np.sum(V[cut]) / np.sum(V) * 100
-    s['dmax'] = np.abs(d).max() / m.max() * 100
     c = core
     s['Ac'] = np.sum(d[c] * V[c]) / np.sum(m[c] * V[c]) * 100
     s['Bc'] = np.sum(np.abs(d[c]) * V[c]) / np.sum(m[c] * V[c]) * 100

@@ -68,5 +68,7 @@ fig = maps.draw(blocks, z, rho,
                 quantity=r'$E_{\mathrm{n}}\,\phi(E_{\mathrm{n}})'
                          r'\;(\mathrm{cm^{-2}\,primary^{-1}})$',
                 exp_per_row=True, rho_tick_step=2)
+for hdr, row, b, dm in fig.diff_stats:
+    print(f'   {hdr:40s} {row:32s} B = {b:5.1f} %   max = {dm:5.1f} %')
 maps.save(fig, 'spectral_fluence_comp', OUT)
 print(f'\nwrote spectral_fluence_comp.pdf / .png to {OUT}')

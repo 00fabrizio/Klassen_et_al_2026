@@ -73,5 +73,7 @@ for name, weight, quantity in (
     print(f'{name}:')
     fig = maps.draw(blocks_for(weight), z, rho, quantity=quantity,
                     exp_per_row=False, rho_tick_step=2)
+    for hdr, row, b, dm in fig.diff_stats:
+        print(f'   {hdr:28s} {row:28s} B = {b:5.1f} %   max = {dm:5.1f} %')
     maps.save(fig, name, OUT)
     print(f'   wrote {name}.pdf / .png to {OUT}\n')

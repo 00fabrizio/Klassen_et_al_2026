@@ -6,6 +6,7 @@ from matplotlib.colors import Normalize
 from matplotlib.ticker import FuncFormatter, MaxNLocator
 
 from toolbox.figures import style
+from toolbox.metrics.metric_b import b_dmax
 
 WIDTH = 15.5
 PANEL_ASPECT = 1.08
@@ -36,7 +37,14 @@ def _ticks_white(ax):
         s.set_edgecolor('white')
 
 
+def diff_label(mc2d, am2d, rho):
+    """Metric B and |Delta|max / MC max of one row, over the full plotted grid."""
+    b, dm = b_dmax(mc2d, am2d, rho)
+    return b, dm, (rf'$B = {b:.1f}$ %' '\n' rf'$\mathrm{{max}} = {dm:.1f}$ %')
+
+
 def draw(blocks, z, rho, quantity=None, exp_per_row=True, rho_tick_step=2):
+    """Draw the map figure; fig.diff_stats lists (header, row, B, max) per row."""
     style.apply()
     nrows = len(blocks[0]['rows'])
     fig = plt.figure(figsize=(WIDTH, figure_height(nrows)))
@@ -44,6 +52,7 @@ def draw(blocks, z, rho, quantity=None, exp_per_row=True, rho_tick_step=2):
     cols = [r'$\mathrm{MC}$', r'$\mathrm{AM}$', r'$|\Delta|$']
 
     first_ax, cbar_ax, cbar_exp = {}, {}, {}
+    diff_stats = []
     for si, blk in enumerate(blocks):
         gs = gridspec.GridSpecFromSubplotSpec(
             nrows, 4, subplot_spec=gs_outer[si], wspace=0.0, hspace=0.0,
@@ -62,6 +71,8 @@ def draw(blocks, z, rho, quantity=None, exp_per_row=True, rho_tick_step=2):
             vmax = float(np.nanmax([mc, am, dif]))
             norm = Normalize(0, vmax if vmax > 0 else 1)
             ext = [rho_m.min(), rho_m.max(), z.min(), z.max()]
+            b, dm, dlab = diff_label(mc2d, am2d, rho)
+            diff_stats.append((blk['header'], row_label, b, dm))
 
             for j, dat in enumerate((mc, am, dif)):
                 ax = fig.add_subplot(gs[i, j])
@@ -86,6 +97,10 @@ def draw(blocks, z, rho, quantity=None, exp_per_row=True, rho_tick_step=2):
                     ax.text(0.05, 0.95, row_label, color='white',
                             transform=ax.transAxes, ha='left', va='top',
                             fontsize=style.annot_size())
+                if j == 2:
+                    ax.text(0.08, 0.95, dlab, color='white',
+                            transform=ax.transAxes, ha='left', va='top',
+                            fontsize=style.annot_size(), linespacing=1.1)
                 if i == nrows - 1:
                     ax.set_xlabel(r'$\rho$ (cm)')
                 else:
@@ -144,6 +159,7 @@ def draw(blocks, z, rho, quantity=None, exp_per_row=True, rho_tick_step=2):
         fig.text(p_top.x1 + dx, 0.5 * (p_top.y1 + p_bot.y0), quantity,
                  rotation=90, ha='left', va='center',
                  fontsize=plt.rcParams['axes.labelsize'])
+    fig.diff_stats = diff_stats
     return fig
 
 
