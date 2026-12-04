@@ -37,14 +37,22 @@ def _ticks_white(ax):
         s.set_edgecolor('white')
 
 
-def diff_label(mc2d, am2d, rho):
-    """Metric B and |Delta|max / MC max of one row, over the full plotted grid."""
+def diff_label(mc2d, am2d, rho, metric=r'\Delta'):
+    """Volume-weighted absolute difference (the paper's Delta, Eq. rel-diff;
+    stat 'B' in metric_b.py) and |Delta|max / MC max of one row, over the full
+    plotted grid. metric is the mathtext symbol printed for the former."""
     b, dm = b_dmax(mc2d, am2d, rho)
-    return b, dm, (rf'$B = {b:.1f}$ %' '\n' rf'$\mathrm{{max}} = {dm:.1f}$ %')
+    return b, dm, (rf'${metric} = {b:.1f}$ %' '\n' rf'$\mathrm{{max}} = {dm:.1f}$ %')
 
 
-def draw(blocks, z, rho, quantity=None, exp_per_row=True, rho_tick_step=2):
-    """Draw the map figure; fig.diff_stats lists (header, row, B, max) per row."""
+def draw(blocks, z, rho, quantity=None, exp_per_row=True, rho_tick_step=2,
+         metric=r'\Delta'):
+    """Draw the map figure; fig.diff_stats lists (header, row, Delta, max) per row.
+
+    metric: mathtext symbol of the volume-weighted absolute difference printed
+    in each |Delta| panel, e.g. r'\Delta_{\Phi}' (Fig. 5), r'\Delta_{\mathrm{K}}'
+    (Fig. 6), r'\Delta_{\phi}' (Fig. 4).
+    """
     style.apply()
     nrows = len(blocks[0]['rows'])
     fig = plt.figure(figsize=(WIDTH, figure_height(nrows)))
@@ -71,7 +79,7 @@ def draw(blocks, z, rho, quantity=None, exp_per_row=True, rho_tick_step=2):
             vmax = float(np.nanmax([mc, am, dif]))
             norm = Normalize(0, vmax if vmax > 0 else 1)
             ext = [rho_m.min(), rho_m.max(), z.min(), z.max()]
-            b, dm, dlab = diff_label(mc2d, am2d, rho)
+            b, dm, dlab = diff_label(mc2d, am2d, rho, metric)
             diff_stats.append((blk['header'], row_label, b, dm))
 
             for j, dat in enumerate((mc, am, dif)):

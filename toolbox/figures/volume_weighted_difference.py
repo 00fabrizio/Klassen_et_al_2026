@@ -1,6 +1,7 @@
 """Generates figures/volume_weighted_difference.pdf (Figure 7).
 
-Unsigned volume-weighted difference B (Eq. 9) of the total fluence Phi and the
+Unsigned volume-weighted difference Delta (Eq. rel-diff; stat 'B' in the
+CSVs) of the total fluence Phi and the
 neutron kerma K, per primary energy. Top row: the whole scoring volume; bottom
 row: the core region (rho <= R = 1 cm, z <= primary range), see
 toolbox/metrics/metric_b.py. Filled markers are the 10 primary energies the fit
@@ -9,7 +10,7 @@ saw (fitting.config.TRAIN_IDX), hollow markers the 40 holdout energies.
 Reads toolbox/metrics/results/metric_b_<species>.csv; regenerate those with
 `python -m toolbox.metrics.metric_b` after any change of parameters, kernel
 tables or kerma coefficients (this script refuses stale files). Also prints
-mean, median and maximum B for all / fitted / holdout energies per species.
+mean, median and maximum Delta for all / fitted / holdout energies per species.
 """
 import os
 
@@ -33,7 +34,7 @@ SPECIES = [(r'$^{1}\mathrm{H}$',  'proton', style.PROTON, 'D'),
 # (stat, row label) per row; columns are Phi and K
 ROWS = [('B', 'full volume'), ('Bc', 'core')]
 COLS = [('Phi', r'total fluence $\Phi$', r'\Phi'),
-        ('K', r'neutron kerma $K$', 'K')]
+        ('K', r'neutron kerma $K$', r'\mathrm{K}')]
 
 
 def load(sp):
@@ -80,7 +81,7 @@ def main():
             ax.set_ylim(0, lim)
             ax.grid(alpha=0.25)
             sub = '' if st == 'B' else r'^{\mathrm{core}}'
-            ax.set_ylabel(rf'$B_{{{sym}}}{sub}$ (%)' if c == 0 else '')
+            ax.set_ylabel(rf'$\Delta_{{{sym}}}{sub}$ (%)' if c == 0 else '')
             if c == 1:
                 ax.tick_params(labelleft=False)
             if r == 0:

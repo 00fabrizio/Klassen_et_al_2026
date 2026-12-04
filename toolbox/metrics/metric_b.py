@@ -1,5 +1,10 @@
 """Unsigned counterpart of Eq. 9 ("metric B") and related map statistics.
 
+Naming: the paper prints B as Delta_Phi / Delta_K (Eq. rel-diff) and Bc as
+Delta_Phi^core / Delta_K^core (PI request, 2026-12-04). The code keeps the
+stat keys and CSV columns B, Bc, ... because 'A' below is the signed Eq. 9 of
+the submitted manuscript, which that version also called Delta.
+
 For each primary energy, total fluence Phi and kerma K are integrated over
 neutron energy (weights dE/E and dE*k/E on the cached E dPhi/dE) for MC and the
 model, giving maps over (z, rho). From these maps:

@@ -67,13 +67,15 @@ def blocks_for(weight):
     return out
 
 
-for name, weight, quantity in (
-        ('Phi_comp', W_PHI, r'$\Phi\;(\mathrm{cm^{-2}\,primary^{-1}})$'),
-        ('K_comp', W_K, r'$K\;(\mathrm{pGy\,primary^{-1}})$')):
+for name, weight, quantity, metric in (
+        ('Phi_comp', W_PHI, r'$\Phi\;(\mathrm{cm^{-2}\,primary^{-1}})$',
+         r'\Delta_{\Phi}'),
+        ('K_comp', W_K, r'$K\;(\mathrm{pGy\,primary^{-1}})$',
+         r'\Delta_{\mathrm{K}}')):
     print(f'{name}:')
     fig = maps.draw(blocks_for(weight), z, rho, quantity=quantity,
-                    exp_per_row=False, rho_tick_step=2)
+                    exp_per_row=False, rho_tick_step=2, metric=metric)
     for hdr, row, b, dm in fig.diff_stats:
-        print(f'   {hdr:28s} {row:28s} B = {b:5.1f} %   max = {dm:5.1f} %')
+        print(f'   {hdr:28s} {row:28s} Delta = {b:5.1f} %   max = {dm:5.1f} %')
     maps.save(fig, name, OUT)
     print(f'   wrote {name}.pdf / .png to {OUT}\n')
