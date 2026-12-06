@@ -13,6 +13,7 @@ PANEL_ASPECT = 1.08
 SPECIES_GAP = 0.15
 CBAR_RATIO = 0.05
 CBAR_SHRINK = 0.86
+CMAP = 'inferno'  # user decision 2026-12-06 (R1-16): dark background, white labels read well
 MARGINS = dict(left=0.055, right=0.895, bottom=0.11, top=0.90)
 
 
@@ -87,7 +88,7 @@ def draw(blocks, z, rho, quantity=None, exp_per_row=True, rho_tick_step=2,
                 if i == 0 and j == 0:
                     first_ax[si] = ax
                 im = ax.imshow(dat, origin='lower', aspect='auto',
-                               extent=ext, norm=norm)
+                               extent=ext, norm=norm, cmap=CMAP)
                 _ticks_white(ax)
 
                 half = np.arange(0, np.floor(rho_m.max()) + 1, rho_tick_step)
