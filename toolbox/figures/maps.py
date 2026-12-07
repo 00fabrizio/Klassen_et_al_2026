@@ -13,7 +13,9 @@ PANEL_ASPECT = 1.08
 SPECIES_GAP = 0.15
 CBAR_RATIO = 0.05
 CBAR_SHRINK = 0.86
-CMAP = 'inferno'  # user decision 2026-12-06 (R1-16): dark background, white labels read well
+CMAP = 'inferno'  # default; user decision 2026-12-06 (R1-16): dark background, white labels read well
+# Figs. 4 and 5 (energy fluence, integrated fluence) pass cmap='viridis', the original map;
+# Fig. 6 (kerma) keeps inferno (user decision 2026-12-07, after Jose's suggestion).
 MARGINS = dict(left=0.055, right=0.895, bottom=0.11, top=0.90)
 
 
@@ -47,7 +49,7 @@ def diff_label(mc2d, am2d, rho, metric=r'\Delta'):
 
 
 def draw(blocks, z, rho, quantity=None, exp_per_row=True, rho_tick_step=2,
-         metric=r'\Delta'):
+         metric=r'\Delta', cmap=CMAP):
     """Draw the map figure; fig.diff_stats lists (header, row, Delta, max) per row.
 
     metric: mathtext symbol of the volume-weighted absolute difference printed
@@ -88,7 +90,7 @@ def draw(blocks, z, rho, quantity=None, exp_per_row=True, rho_tick_step=2,
                 if i == 0 and j == 0:
                     first_ax[si] = ax
                 im = ax.imshow(dat, origin='lower', aspect='auto',
-                               extent=ext, norm=norm, cmap=CMAP)
+                               extent=ext, norm=norm, cmap=cmap)
                 _ticks_white(ax)
 
                 half = np.arange(0, np.floor(rho_m.max()) + 1, rho_tick_step)

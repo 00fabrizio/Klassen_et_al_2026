@@ -67,14 +67,15 @@ def blocks_for(weight):
     return out
 
 
-for name, weight, quantity, metric in (
+for name, weight, quantity, metric, cmap in (
         ('Phi_comp', W_PHI, r'$\Phi\;(\mathrm{cm^{-2}\,primary^{-1}})$',
-         r'\Delta_{\Phi}'),
+         r'\Delta_{\Phi}', 'viridis'),
         ('K_comp', W_K, r'$K\;(\mathrm{pGy\,primary^{-1}})$',
-         r'\Delta_{\mathrm{K}}')):
+         r'\Delta_{\mathrm{K}}', maps.CMAP)):
     print(f'{name}:')
     fig = maps.draw(blocks_for(weight), z, rho, quantity=quantity,
-                    exp_per_row=False, rho_tick_step=2, metric=metric)
+                    exp_per_row=False, rho_tick_step=2, metric=metric,
+                    cmap=cmap)
     for hdr, row, b, dm in fig.diff_stats:
         print(f'   {hdr:28s} {row:28s} Delta = {b:5.1f} %   max = {dm:5.1f} %')
     maps.save(fig, name, OUT)
