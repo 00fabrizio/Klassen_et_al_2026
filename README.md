@@ -108,8 +108,7 @@ These need `npy_data/`. `python -m toolbox.metrics.metric_b` computes the
 volume-weighted absolute difference of total fluence and kerma between the model
 and the MC data (Eq. 27 of the paper; `B` in the code) and writes
 `toolbox/metrics/results/`, which Fig. 7 reads; rerun it after any change of
-parameters or kernel tables. `toolbox/metrics/bias_curves.py` computes the
-signed difference of the originally submitted manuscript.
+parameters or kernel tables.
 
 ## Fitting
 
@@ -146,8 +145,9 @@ python -m fitting.evaluate --species proton \
   counts={index: count}, p0=path_or_dict)`.
 
 `fitting/results/` holds the refits that reproduce `fitting_params/`
-(`<species>_refit.*`, and one file per start), and their scores
-(`<species>_metrics.json`, signed difference from `fitting.evaluate`).
+(`<species>_refit.*`, and one file per start) and the scores of the adopted
+parameters, the refits and, for protons, two intermediate parameter sets
+(`<species>_metrics.json`, from `fitting.evaluate`).
 
 ### Parameter uncertainties
 

@@ -1,13 +1,13 @@
-"""Score parameter sets with the signed volume-weighted difference and draw AM/MC maps.
+"""Score parameter sets with the volume-weighted absolute difference and draw AM/MC maps.
 
     python -m fitting.evaluate --species proton \
         --set production=fitting_params/params_proton.csv \
         --set refit=fitting/results/proton_refit.csv [--maps]
 
-Metrics are toolbox/metrics/bias_curves.py (signed volume-weighted difference of total
-fluence, Delta_Phi, and kerma, Delta_K, full 5.5 cm radius), summarised over all
+Metrics are toolbox/metrics/metric_b.py, the volume-weighted absolute difference
+of Eq. 27 of the paper for total fluence (Delta_Phi) and kerma (Delta_K), over
+the full volume (5.5 cm radius) and the core region (*_core), summarised over all
 50 primary energies, the 10 training energies and the 40 holdout energies.
-The absolute difference of the paper (Eq. 27) is toolbox/metrics/metric_b.py.
 Maps are E dPhi/dE in (z, rho) at four neutron energies for three primary
 energies, linear colour scale, MC | AM | |AM - MC| per set, sets side by side.
 """
@@ -19,7 +19,7 @@ import numpy as np
 
 from fitting import config as C
 from fitting.fit import ROOT, energies, read_params
-from toolbox.metrics.bias_curves import bias_curves
+from toolbox.metrics.metric_b import metric_b
 
 MAP_EP_IDX = (0, 24, 49)                       # low / mid / high primary energy
 MAP_EN = {'proton': [(0.025e-9, 'meV'), (1e-9, 'eV'), (1e-3, 'MeV'), (15e-3, 'MeV')],
@@ -33,14 +33,15 @@ def summarise(v, mask):
 
 
 def metrics(species, csv, workers=3):
-    Ep, dphi, dk = bias_curves(species, param_file=csv, workers=workers)
+    Ep, phi, kerma = metric_b(species, param_file=csv, workers=workers)
+    d = dict(dphi=phi['B'], dk=kerma['B'], dphi_core=phi['Bc'], dk_core=kerma['Bc'])
     train = np.zeros(len(Ep), bool)
     train[C.TRAIN_IDX] = True
     out = {}
     for split, m in (('all', np.ones_like(train)), ('train', train),
                      ('holdout', ~train)):
-        out[split] = dict(dphi=summarise(dphi, m), dk=summarise(dk, m))
-    out['per_energy'] = dict(E0=Ep.tolist(), dphi=dphi.tolist(), dk=dk.tolist())
+        out[split] = {k: summarise(v, m) for k, v in d.items()}
+    out['per_energy'] = dict(E0=Ep.tolist(), **{k: v.tolist() for k, v in d.items()})
     return out
 
 

@@ -20,7 +20,7 @@ model, giving maps over (z, rho). From these maps:
   fc    share of the total volume in the core
   mc    share of the MC integral (sum MC V) in the core
 
-All in percent. Same kernel tables and parameters as bias_curves.py.
+All in percent.
 
 Bin conventions (npy_data/z.npy = 1, 2, ..., 45 cm; npy_data/rho.npy = 0.1, ...,
 5.5 cm, the OUTER edges of the 1 mm annuli, so the volumes use edges 0, 0.1, ...):
@@ -41,8 +41,19 @@ import os
 from concurrent.futures import ProcessPoolExecutor
 
 import numpy as np
+import pandas as pd
 
-from toolbox.metrics.bias_curves import _load, _ROOT
+_ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+
+
+def _load(species, param_file=None):
+    """Parameter values of fitting_params/params_<species>.csv (or param_file)
+    and the model entry point they belong to."""
+    f = param_file or os.path.join(_ROOT, 'fitting_params', f'params_{species}.csv')
+    par = pd.read_csv(f, index_col=0).loc['opt params']
+    entry = ('spectral_energy_fluence_theta' if 'theta_bar' in par.index
+             else 'spectral_energy_fluence')
+    return [float(v) for v in par], entry
 
 STATS = ('A', 'B', 'A10', 'B10', 'f10', 'dmax',
          'Ac', 'Bc', 'fc', 'mc', 'dmaxc', 'Bc_z1')
@@ -149,19 +160,13 @@ def _summary(v, Ep):
 
 
 if __name__ == '__main__':
-    import pandas as pd
     from fitting.config import TRAIN_IDX
-    from toolbox.metrics.bias_curves import bias_curves
 
     outdir = os.path.join(_ROOT, 'toolbox', 'metrics', 'results')
     os.makedirs(outdir, exist_ok=True)
     rows = []
     for sp in ('proton', 'carbon'):
         Ep, phi, kerma = metric_b(sp, workers=2)
-        # A is Eq. 9 as published; it must equal the scored bias_curves values
-        _, dphi, dk = bias_curves(sp, nr=55, workers=2)
-        print(f'{sp}: max |A - bias_curves|  Phi {np.abs(phi["A"] - dphi).max():.2e}'
-              f'  K {np.abs(kerma["A"] - dk).max():.2e}  (percentage points)')
         fitted = np.zeros(len(Ep), int)
         fitted[TRAIN_IDX] = 1
         cols = {'Ep': Ep, 'fitted': fitted}

@@ -25,7 +25,7 @@ Summaries
       E0 and band), because the large errors sit in the faint tail;
   (c) propagated uncertainty of the integrated fluence Phi and kerma K per
       (z, rho) cell and of the volume-integrated totals per E0, with the weights
-      of bias_curves.py (dE/En for Phi, dE*k/En for K on E dPhi/dE).
+      of metric_b.py (dE/En for Phi, dE*k/En for K on E dPhi/dE).
 
 Assumption: the 250 energy bins and the (z, rho) cells are treated as
 INDEPENDENT (errors added in quadrature). They are scored from the same
