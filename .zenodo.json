@@ -1,0 +1,37 @@
+{
+  "upload_type": "software",
+  "title": "Analytical model for secondary neutron fluence in particle therapy",
+  "description": "<p>Code and data for an analytical model of the spectral energy fluence of secondary neutrons produced by proton and carbon-ion beams in a water phantom, fitted to FLUKA Monte Carlo simulations. The release contains the model, the raw Monte Carlo data, the fitted parameters, the fitting routine with its bootstrap parameter uncertainties, and the generators of the manuscript's figures and table. See README.md for installation and usage.</p>\n<p><strong>This software was presented in:</strong><br>Klassen LF, Mahnke J, Vedelago J. 2026. An analytical model for secondary neutron fluence in active-scanning proton and carbon-ion radiotherapy. Submitted to Physics in Medicine and Biology.</p>\n<p><strong>Contributions:</strong></p>\n<ul>\n<li>Lukas Fabrizio Klassen (Software Developer)</li>\n<li>Jonas Mahnke (Monte Carlo simulations)</li>\n<li>Dr. José Vedelago (Principal Investigator / Research Group Leader)</li>\n</ul>\n<p><strong>Acknowledgements and funding:</strong><br>This project was partially financed by the German Research Foundation (Deutsche Forschungsgemeinschaft, DFG; Project number 495217943). The authors acknowledge support from the state of Baden-Württemberg through bwHPC.</p>",
+  "creators": [
+    {
+      "name": "Klassen, Lukas Fabrizio",
+      "affiliation": "German Cancer Research Center (DKFZ), Heidelberg, Germany",
+      "orcid": "0009-0001-1967-4019"
+    }
+  ],
+  "contributors": [
+    {
+      "name": "Mahnke, Jonas",
+      "affiliation": "German Cancer Research Center (DKFZ), Heidelberg, Germany",
+      "orcid": "0009-0007-0918-3834",
+      "type": "DataCollector"
+    },
+    {
+      "name": "Vedelago, José",
+      "affiliation": "German Cancer Research Center (DKFZ), Heidelberg, Germany",
+      "orcid": "0000-0001-5510-9749",
+      "type": "ProjectLeader"
+    }
+  ],
+  "license": "mit",
+  "keywords": [
+    "secondary neutrons",
+    "particle therapy",
+    "proton therapy",
+    "carbon-ion therapy",
+    "analytical model",
+    "FLUKA",
+    "Monte Carlo"
+  ],
+  "notes": "If you use this software, please cite both the software and the paper. Funding: German Research Foundation (DFG), project number 495217943; bwHPC (state of Baden-Württemberg)."
+}

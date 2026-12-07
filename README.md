@@ -201,10 +201,31 @@ primary energy, 50 energies per species. Each `.lis` file is a neutron fluence
 tally on a 45 x 55 x 250 grid in depth, radius and neutron energy, in a
 cylindrical water phantom of 45 cm length and 5.5 cm scoring radius.
 
+## Related publication
+
+This software was presented in:
+
+Klassen LF, Mahnke J, Vedelago J. 2026. An analytical model for secondary
+neutron fluence in active-scanning proton and carbon-ion radiotherapy.
+Submitted to Physics in Medicine and Biology.
+
 ## Citation
 
-If you use this code or data, please cite the paper and the archived release.
-See `CITATION.cff`.
+If you use this code or data, please cite the paper and the archived release
+(concept DOI [10.5281/zenodo.22650366](https://doi.org/10.5281/zenodo.22650366),
+which resolves to the latest version). See `CITATION.cff`.
+
+## Contributions
+
+- Lukas Fabrizio Klassen (Software Developer)
+- Jonas Mahnke (Monte Carlo simulations)
+- Dr. José Vedelago (Principal Investigator / Research Group Leader)
+
+## Acknowledgements and funding
+
+This project was partially financed by the German Research Foundation
+(Deutsche Forschungsgemeinschaft, DFG; Project number 495217943). The authors
+acknowledge support from the state of Baden-Württemberg through bwHPC.
 
 ## Licence
 
