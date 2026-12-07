@@ -30,7 +30,7 @@ os.makedirs(OUT, exist_ok=True)
 style.apply()
 
 SPECIES = [(r'$^{1}\mathrm{H}$',  'proton', style.PROTON, 'D'),
-           (r'$^{12}\mathrm{C}$', 'carbon', style.CARBON, 'd')]
+           (r'$^{12}\mathrm{C}$', 'carbon', style.CARBON, 'o')]  # circles: species readable in black and white
 # (stat, row label) per row; columns are Phi and K
 ROWS = [('B', 'full volume'), ('Bc', 'core')]
 COLS = [('Phi', r'total fluence $\Phi$', r'\Phi'),
