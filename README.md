@@ -1,6 +1,6 @@
 # Analytical model for secondary neutron fluence in particle therapy
 
-[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.22650367.svg)](https://doi.org/10.5281/zenodo.22650367)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.22650366.svg)](https://doi.org/10.5281/zenodo.22650366)
 
 Code and data for **Klassen et al. (2026)**, an analytical model of the spectral
 energy fluence of secondary neutrons produced by proton and carbon-ion beams in a
@@ -66,7 +66,7 @@ files. `*_mc.npy` holds `E_n dPhi/dE_n`, not `dPhi/dE_n`.
 ```
 model.py                        the model: four regimes, prefactor, two entry points
 fitting_params/                 fitted parameters, one CSV per species
-fitting/                        fit configuration, fit and evaluation routines, refit results
+fitting/                        fit configuration, fit, evaluation and bootstrap routines, results
 sample_usage.ipynb              worked example
 
 toolbox/
@@ -76,7 +76,7 @@ toolbox/
   build_npy_cache.py            data/ -> npy_data/
   diffusion_integrals/          kernel tables and their interpolators
   primary_range/                depth-energy solvers for both species
-  metrics/                      fluence-to-kerma coefficients, bias curves
+  metrics/                      fluence-to-kerma coefficients, volume-weighted absolute difference
   figures/                      generators for the manuscript figures and table
 
 data/
@@ -104,8 +104,12 @@ FIGURES_DIR=figures python toolbox/figures/conceptual_spatial.py
 TABLES_DIR=tables  python toolbox/figures/params_table.py
 ```
 
-These need `npy_data/`. `toolbox/metrics/bias_curves.py` computes the
-volume-weighted bias of total fluence and kerma against the MC data.
+These need `npy_data/`. `python -m toolbox.metrics.metric_b` computes the
+volume-weighted absolute difference of total fluence and kerma between the model
+and the MC data (Eq. 27 of the paper; `B` in the code) and writes
+`toolbox/metrics/results/`, which Fig. 7 reads; rerun it after any change of
+parameters or kernel tables. `toolbox/metrics/bias_curves.py` computes the
+signed difference of the originally submitted manuscript.
 
 ## Fitting
 
@@ -141,28 +145,54 @@ python -m fitting.evaluate --species proton \
   `--p0 <csv>` warm-starts. From Python: `fitting.fit.run(species,
   counts={index: count}, p0=path_or_dict)`.
 
+`fitting/results/` holds the refits that reproduce `fitting_params/`
+(`<species>_refit.*`, and one file per start), and their scores
+(`<species>_metrics.json`, signed difference from `fitting.evaluate`).
+
+### Parameter uncertainties
+
+The uncertainties in Tab. 2 of the paper come from a cluster bootstrap over the
+primary energies (`fitting/bootstrap.py`, which documents the reasoning and the
+commands): each replicate draws the 10 training energies with replacement and
+repeats the full two-stage fit, 140 replicates per species. Results per species
+in `fitting/results/bootstrap_<species>/`:
+
+- `summary.csv`: point estimate, bootstrap mean, median and standard deviation
+  (`se`, the value in Tab. 2), percentile intervals (16-84 % and 2.5-97.5 %),
+  and the share of replicates on a bound.
+- `correlation.csv`, `correlation_spearman.csv`, `correlation.png`: parameter
+  correlation matrices; `correlation_flagged.csv` lists the pairs with
+  |r| > 0.9.
+- `replicates.csv`, `replicates_used.csv`, `reps/`: every replicate's
+  multiplicities and fitted parameters.
+- `checks_*`: cross-checks at the point estimate (naive `curve_fit` covariance,
+  cluster-robust standard errors, chi2 with the MC errors), which the paper does
+  not use (see the docstring of `fitting/bootstrap.py`).
+
 The environment is `requirements.txt` (Python 3.12, NumPy 2.5.4, SciPy 1.18.1).
 
 ## Performance
 
-Volume-weighted bias of total fluence (Eq. 10, `Delta_Phi`) and kerma (`Delta_K`)
-against FLUKA over the full 5.5 cm radius, as |bias| in %. "Fitted" are the 10
-training energies, "holdout" the 40 energies that entered neither fit. The
-training range spans the whole simulated range (the lowest and highest energies
-are training energies), so every holdout energy lies inside it.
-`python toolbox/figures/volume_weighted_difference.py` prints this table.
+Volume-weighted absolute difference between the model and FLUKA (Eq. 27 of the
+paper), for total fluence (`Delta_Phi`) and kerma (`Delta_K`), in %, over the
+full scoring volume (5.5 cm radius) and over the core region (radius <= 1 cm,
+depth <= primary range). "Fitted" are the 10 training energies, "holdout" the
+40 energies that entered no fit. The lowest and highest energies are training
+energies, so every holdout energy lies inside the fitted range.
+`python toolbox/figures/volume_weighted_difference.py` prints this table and
+draws Fig. 7.
 
-| species | set | n | mean / median / max `Delta_Phi` | mean / median / max `Delta_K` |
-|---|---|---|---|---|
-| proton | all | 50 | 11.90 / 6.89 / 35.80 | 4.14 / 3.59 / 24.55 |
-| proton | fitted | 10 | 12.44 / 7.48 / 33.14 | 5.57 / 3.44 / 24.55 |
-| proton | holdout | 40 | 11.77 / 6.89 / 35.80 | 3.78 / 3.65 / 12.78 |
-| carbon | all | 50 | 8.78 / 9.28 / 13.31 | 8.65 / 9.16 / 16.48 |
-| carbon | fitted | 10 | 8.24 / 8.32 / 13.26 | 9.10 / 9.21 / 16.48 |
-| carbon | holdout | 40 | 8.92 / 9.56 / 13.31 | 8.53 / 9.16 / 11.46 |
+| species | set | n | `Delta_Phi` full | `Delta_Phi` core | `Delta_K` full | `Delta_K` core |
+|---|---|---|---|---|---|---|
+| proton | all | 50 | 15.04 / 8.78 / 41.21 | 8.16 / 5.92 / 22.34 | 20.85 / 14.93 / 70.67 | 6.96 / 6.35 / 17.17 |
+| proton | fitted | 10 | 16.06 / 9.43 / 40.32 | 7.98 / 6.26 / 19.55 | 23.37 / 15.46 / 70.67 | 6.98 / 6.37 / 12.18 |
+| proton | holdout | 40 | 14.78 / 8.78 / 41.21 | 8.20 / 5.82 / 22.34 | 20.22 / 14.93 / 59.34 | 6.95 / 6.35 / 17.17 |
+| carbon | all | 50 | 15.34 / 13.34 / 37.55 | 9.64 / 8.67 / 21.98 | 22.15 / 18.33 / 56.94 | 12.66 / 12.53 / 21.09 |
+| carbon | fitted | 10 | 16.49 / 13.35 / 37.55 | 10.42 / 9.29 / 21.98 | 24.06 / 18.30 / 56.94 | 13.40 / 12.64 / 21.09 |
+| carbon | holdout | 40 | 15.05 / 13.34 / 31.92 | 9.44 / 8.52 / 16.78 | 21.67 / 18.36 / 47.82 | 12.48 / 12.42 / 17.01 |
 
-No energy is outside +-40 % for either species. Validation is against the same
-Monte Carlo code (FLUKA) only.
+Each cell is mean / median / max over the energies of the set. Validation is
+against the same Monte Carlo code (FLUKA) only.
 
 ## Data
 

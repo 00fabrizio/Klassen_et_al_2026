@@ -1,12 +1,13 @@
-"""Score parameter sets with the Eq. 10/11 metrics and draw AM/MC maps.
+"""Score parameter sets with the signed volume-weighted difference and draw AM/MC maps.
 
     python -m fitting.evaluate --species proton \
         --set production=fitting_params/params_proton.csv \
         --set refit=fitting/results/proton_refit.csv [--maps]
 
-Metrics are toolbox/metrics/bias_curves.py (volume-weighted bias of total
+Metrics are toolbox/metrics/bias_curves.py (signed volume-weighted difference of total
 fluence, Delta_Phi, and kerma, Delta_K, full 5.5 cm radius), summarised over all
 50 primary energies, the 10 training energies and the 40 holdout energies.
+The absolute difference of the paper (Eq. 27) is toolbox/metrics/metric_b.py.
 Maps are E dPhi/dE in (z, rho) at four neutron energies for three primary
 energies, linear colour scale, MC | AM | |AM - MC| per set, sets side by side.
 """

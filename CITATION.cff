@@ -8,16 +8,25 @@ authors:
   - given-names: Lukas Fabrizio
     family-names: Klassen
     email: fabrizio.klassen00@gmail.com
+    orcid: https://orcid.org/0009-0001-1967-4019
 license: MIT
-doi: 10.5281/zenodo.22650367
-version: v1.0.0
+doi: 10.5281/zenodo.22650366
+version: v2.0.0
+date-released: 2026-12-07
 repository-code: https://github.com/00fabrizio/Klassen_et_al_2026
 preferred-citation:
   type: article
   title: >-
-    Analytical model for secondary neutron fluence in proton
-    and carbon-ion radiotherapy
+    An analytical model for secondary neutron fluence in
+    active-scanning proton and carbon-ion radiotherapy
   authors:
-    - given-names: Fabrizio
+    - given-names: Lukas Fabrizio
       family-names: Klassen
+      orcid: https://orcid.org/0009-0001-1967-4019
+    - given-names: Jonas
+      family-names: Mahnke
+      orcid: https://orcid.org/0009-0007-0918-3834
+    - given-names: José
+      family-names: Vedelago
+      orcid: https://orcid.org/0000-0001-5510-9749
   year: 2026
